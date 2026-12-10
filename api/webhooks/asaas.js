@@ -1,6 +1,6 @@
 "use strict";
 
-const { requiredEnv, supabaseRequest, json, normalizeEmail } = require("../_lib/mastria-server");
+const { requiredEnv, supabaseRequest, json, normalizeEmail } = require("../../lib/mastria-server");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
