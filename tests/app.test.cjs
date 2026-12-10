@@ -25,7 +25,7 @@ test("todos os scripts embutidos têm sintaxe válida", () => {
   assert.match(moduleScripts[0].source, /from ['"]https:\/\/esm\.sh\/three/);
 });
 
-test("a biblioteca expandida preserva os 142 exercícios e alertas de segurança", () => {
+test("a biblioteca expandida preserva os 152 exercícios e alertas de segurança", () => {
   assert.match(html, /const exercises=\[/);
   assert.match(html, /const extraExercises=\[/);
   assert.match(html, /exercises\.push\(\.\.\.extraExercises\)/);
@@ -93,7 +93,7 @@ test("a câmera fica no topo do treino e o avatar aparece ao lado em telas móve
   assert.match(html, /mastriaFacing='user'/);
 });
 
-test("o avatar acompanha famílias de movimento e todos os 142 exercícios têm classificação", () => {
+test("o avatar acompanha famílias de movimento e todos os 152 exercícios têm classificação", () => {
   assert.match(html, /function exerciseMotionMeta\(e\)/);
   assert.match(html, /function setAvatarMovement\(meta\)/);
   assert.match(html, /setAvatarMovement\(motion\)/);
@@ -105,7 +105,7 @@ test("o avatar acompanha famílias de movimento e todos os 142 exercícios têm 
   assert.ok(first >= 0 && firstEnd > first && extraEnd > extraStart);
   const source = html.slice(first, firstEnd) + html.slice(extraStart, extraEnd);
   const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","[^"]*"\]/g)];
-  assert.equal(entries.length, 142);
+  assert.equal(entries.length, 152);
   const fnSource = html.match(/function exerciseMotionMeta\(e\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSource, "mapa de movimentos ausente");
   const classify = vm.runInNewContext("(" + fnSource + ")");
