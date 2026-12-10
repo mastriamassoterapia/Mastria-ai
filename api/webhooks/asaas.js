@@ -57,8 +57,10 @@ module.exports = async function handler(req, res) {
 
     let status = order.status;
     if (payload.event === "CHECKOUT_PAID") status = "paid";
-    if (payload.event === "CHECKOUT_CANCELED") status = "canceled";
-    if (payload.event === "CHECKOUT_EXPIRED") status = "expired";
+    if (order.status !== "paid") {
+      if (payload.event === "CHECKOUT_CANCELED") status = "canceled";
+      if (payload.event === "CHECKOUT_EXPIRED") status = "expired";
+    }
 
     await supabaseRequest("mastria_orders?id=eq." + encodeURIComponent(order.id), {
       method: "PATCH",
