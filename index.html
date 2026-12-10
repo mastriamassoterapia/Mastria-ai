@@ -646,4 +646,103 @@ function buildMastriaTeacher(){
 try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene=new THREE.Scene();const floor=new THREE.Mesh(new THREE.CircleGeometry(1.35,48),mat('#d9eafa'));floor.rotation.x=-Math.PI/2;floor.position.y=.015;scene.add(floor);const keyLight=new THREE.HemisphereLight(0xe7f5ff,0x52657b,2.1);scene.add(keyLight);const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(2.5,4,4);scene.add(key);const rim=new THREE.DirectionalLight(0x45bfff,1.2);rim.position.set(-3,2,-2);scene.add(rim);camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,1.2,4.6);camera.lookAt(0,1.05,0);clock=new THREE.Clock();resize();resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);buildMastriaTeacher();stage.classList.remove('failed');window.mastria3DReady=true;if(status)status.textContent='Professora 3D Mastria ativa • selecione um exercício';animate();
 window.setMastria3DExercise=meta=>{activeMove=meta?.move||'neutral';if(status&&model)status.textContent='Professora 3D demonstrando: '+(meta?.label||'movimento controlado')};
 document.getElementById('coachExerciseSelect')?.dispatchEvent(new Event('change'));
-</script></body></html>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ "use strict";
+ let client=null, session=null;
+ const originalShow=window.show;
+ const status=(id,msg)=>{const el=document.getElementById(id);if(el)el.textContent=msg;};
+ async function init(){
+  try{
+   const response=await fetch('/api/config',{cache:'no-store'});
+   const cfg=await response.json();
+   if(!response.ok)throw new Error(cfg.error||'Configuração não disponível.');
+   if(!window.supabase||!window.supabase.createClient)throw new Error('Biblioteca de autenticação indisponível.');
+   client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+   const current=await client.auth.getSession();
+   session=current.data.session||null;
+   window.mastriaSession=session;
+   client.auth.onAuthStateChange((_event,next)=>{session=next;window.mastriaSession=next;refreshAccount();});
+   if(cfg.productPrice){const el=document.getElementById('purchaseStatus');if(el)el.textContent='Acesso completo: R$ '+Number(cfg.productPrice).toLocaleString('pt-BR',{minimumFractionDigits:2})+'. Pagamento seguro pelo Asaas.';}
+   status('accountStatus','Serviço de autenticação conectado.');
+   refreshAccount();
+  }catch(error){
+   status('accountStatus','Login ainda não disponível: '+error.message);
+   status('purchaseStatus','Compra indisponível até concluir a configuração segura do servidor.');
+   const buy=document.getElementById('mastriaBuyButton');if(buy)buy.disabled=true;
+  }
+ }
+ function refreshAccount(){
+  const signed=!!session;
+  document.getElementById('accountSignedOut')?.classList.toggle('hidden',signed);
+  document.getElementById('accountSignedIn')?.classList.toggle('hidden',!signed);
+  status('accountEmail',signed?session.user.email:'');
+  if(signed)verifyAccess();
+ }
+ async function verifyAccess(){
+  try{
+   const r=await fetch('/api/student/access',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+   const p=await r.json();if(!r.ok)throw new Error(p.error||'Acesso não liberado.');
+   status('accountStatus','Matrícula ativa. Apostila e Professor Virtual disponíveis.');
+  }catch(e){status('accountStatus',e.message);}
+ }
+ window.mastriaSignIn=async function(){
+  if(!client)return status('accountStatus','Autenticação ainda não configurada.');
+  const email=document.getElementById('loginEmail').value.trim(),password=document.getElementById('loginPassword').value;
+  if(!email||!password)return status('accountStatus','Informe e-mail e senha.');
+  status('accountStatus','Verificando seus dados...');
+  const {error}=await client.auth.signInWithPassword({email,password});
+  status('accountStatus',error?error.message:'Login realizado.');
+ };
+ window.mastriaSignOut=async function(){if(client)await client.auth.signOut();session=null;window.mastriaSession=null;refreshAccount();originalShow('home');};
+ window.mastriaResetPassword=async function(){
+  if(!client)return status('accountStatus','Autenticação ainda não configurada.');
+  const email=document.getElementById('loginEmail').value.trim();
+  if(!email)return status('accountStatus','Informe seu e-mail para receber o link de recuperação.');
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/?recuperar-senha=1'});
+  status('accountStatus',error?error.message:'Se houver uma conta para esse e-mail, enviaremos as instruções de recuperação.');
+ };
+ window.mastriaResendInvite=function(){status('accountStatus','Se o pagamento foi confirmado e você não recebeu o convite, solicite ao suporte Mastria a verificação do pedido.');};
+ window.mastriaCreateCheckout=async function(){
+  const name=document.getElementById('purchaseName').value.trim(),email=document.getElementById('purchaseEmail').value.trim(),btn=document.getElementById('mastriaBuyButton');
+  if(!name||!email)return status('purchaseStatus','Informe seu nome e e-mail.');
+  btn.disabled=true;status('purchaseStatus','Preparando pagamento seguro...');
+  try{
+   const r=await fetch('/api/checkout/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,productCode:'mastria_ai_aluno'})});
+   const p=await r.json();if(!r.ok)throw new Error(p.error||'Não foi possível criar o pagamento.');
+   if(!/^https:\/\/(sandbox\.)?asaas\.com\//.test(p.checkoutUrl))throw new Error('O endereço de pagamento retornado não passou na validação.');
+   location.assign(p.checkoutUrl);
+  }catch(e){status('purchaseStatus',e.message);btn.disabled=false;}
+ };
+ window.mastriaLoadKnowledge=async function(){
+  const box=document.getElementById('studentKnowledge');
+  if(!session){box.textContent='Entre na sua conta para consultar a apostila.';originalShow('account');return;}
+  box.textContent='Carregando conteúdo autorizado...';
+  try{
+   const r=await fetch('/api/student/knowledge',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+   const p=await r.json();if(!r.ok)throw new Error(p.error||'Não foi possível carregar a apostila.');
+   if(!p.items||!p.items.length){box.innerHTML='<div class="notice">Sua conta foi autenticada, mas a base editorial ainda está sendo migrada para a biblioteca central. O conteúdo não será exibido até essa migração ser concluída.</div>';return;}
+   box.innerHTML=p.items.map(item=>'<article class="knowledge-item"><span class="tag">'+escapeHtml(item.category)+'</span><h3>'+escapeHtml(item.title)+'</h3><div>'+renderContent(item.content)+'</div><small>Versão '+Number(item.version||1)+'</small></article>').join('');
+  }catch(e){box.textContent=e.message;}
+ };
+ function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function renderContent(content){
+  if(typeof content==='string')return '<p>'+escapeHtml(content)+'</p>';
+  if(!content||typeof content!=='object')return '';
+  return Object.entries(content).map(([k,v])=>'<p><strong>'+escapeHtml(k)+':</strong> '+escapeHtml(typeof v==='string'?v:JSON.stringify(v))+'</p>').join('');
+ }
+ if(typeof originalShow==='function'){
+  window.show=function(id){
+   if(id==='admin'&&session?.user?.app_metadata?.role!=='admin'){status('accountStatus','A área administrativa exige uma conta com permissão de administrador.');originalShow('account');return;}
+   const restricted=['training','checkin','library','assistant','profile','student'];
+   if(restricted.includes(id)&&!session){status('accountStatus','Entre com sua conta para acessar o conteúdo e as ferramentas do aluno.');originalShow('account');return;}
+   originalShow(id);
+   if(id==='student')window.mastriaLoadKnowledge();
+  };
+ }
+ init();
+})();
+</script>
+</body></html>
