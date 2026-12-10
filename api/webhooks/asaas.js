@@ -83,7 +83,7 @@ module.exports = async function handler(req, res) {
         }])
       });
       // Primeiro tenta localizar uma conta existente; caso não exista, envia convite.
-      const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\\/$/, "");
+      const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\/$/, "");
       const serviceKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
       const email = normalizeEmail(order.buyer_email);
       const adminHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
