@@ -57,13 +57,6 @@ test("os exercícios revisados têm instruções próprias, não textos genéric
   }
 });
 
-test("o registro de treino valida séries, repetições e carga", () => {");
-    const match = html.match(new RegExp('\\\\["' + escaped + '","[^"]+","([^"]+)"\\\\]'));
-    assert.ok(match && match[1].length >= 100, "instrução específica ausente: " + name);
-    assert.doesNotMatch(match[1], /Escolha ritmo leve|Use resistência adequada e ancoragem segura|Faça movimentos suaves, sem apertar ao máximo/);
-  }
-});
-
 test("o registro de treino valida séries, repetições e carga", () => {
   assert.match(html, /function saveWorkout\(\)/);
   assert.match(html, /sets<1\|\|sets>20/);
