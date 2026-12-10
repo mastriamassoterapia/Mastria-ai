@@ -20,6 +20,50 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
+  // A IA é conteúdo pago: exige sessão Supabase válida e matrícula ativa.
+  const authorization = req.headers.authorization || "";
+  const bearer = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!bearer) {
+    return res.status(401).json({ error: "Entre na sua conta Mastria para acessar o Professor Virtual." });
+  }
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !anonKey || !serviceKey) {
+    return res.status(503).json({ error: "A autenticação do Professor Virtual ainda não foi configurada." });
+  }
+  try {
+    const authResponse = await fetch(supabaseUrl.replace(/\/$/, "") + "/auth/v1/user", {
+      headers: { apikey: anonKey, Authorization: "Bearer " + bearer[1] },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!authResponse.ok) {
+      return res.status(401).json({ error: "Sua sessão expirou. Entre novamente." });
+    }
+    const user = await authResponse.json();
+    const entitlementResponse = await fetch(
+      supabaseUrl.replace(/\/$/, "") + "/rest/v1/mastria_entitlements?user_id=eq." +
+      encodeURIComponent(user.id) + "&status=eq.active&select=id&limit=1",
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: "Bearer " + serviceKey
+        },
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+    if (!entitlementResponse.ok) {
+      return res.status(503).json({ error: "Não foi possível verificar sua matrícula." });
+    }
+    const entitlements = await entitlementResponse.json();
+    if (!Array.isArray(entitlements) || entitlements.length === 0) {
+      return res.status(403).json({ error: "Acesso não liberado. Verifique a confirmação do pagamento." });
+    }
+  } catch (error) {
+    console.error("Falha ao validar acesso do Professor Virtual:", error?.name || "Erro");
+    return res.status(503).json({ error: "Não foi possível validar seu acesso agora." });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
