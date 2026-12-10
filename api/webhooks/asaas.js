@@ -27,10 +27,8 @@ module.exports = async function handler(req, res) {
     const allowed = new Set(["CHECKOUT_CREATED", "CHECKOUT_PAID", "CHECKOUT_CANCELED", "CHECKOUT_EXPIRED"]);
     if (!allowed.has(payload.event)) return json(res, 200, { received: true, ignored: true });
 
-    const externalReference = payload.checkout.externalReference;
-    if (!externalReference) return json(res, 202, { received: true, pendingReconciliation: true });
-
-    // A inserção usa chave primária do evento para evitar processamento duplicado.
+    // Registra o evento pelo ID único. Se já existir e ainda não tiver sido
+    // processado, permite retomar após falha transitória.
     const inserted = await supabaseRequest("mastria_webhook_events", {
       method: "POST",
       headers: { Prefer: "return=representation" },
@@ -41,16 +39,18 @@ module.exports = async function handler(req, res) {
         payload
       }])
     }).catch(error => {
-      if (error.status === 409) return [];
+      if (error.status === 409) return null;
       throw error;
     });
-    if (!Array.isArray(inserted) || inserted.length === 0) {
-      return json(res, 200, { received: true, duplicate: true });
+    if (inserted === null) {
+      const prior = await supabaseRequest("mastria_webhook_events?event_id=eq." + encodeURIComponent(String(payload.id)) + "&select=processed_at");
+      if (Array.isArray(prior) && prior[0]?.processed_at) {
+        return json(res, 200, { received: true, duplicate: true });
+      }
     }
 
     const orders = await supabaseRequest(
-      "mastria_orders?external_reference=eq." + encodeURIComponent(externalReference) +
-      "&asaas_checkout_id=eq." + encodeURIComponent(payload.checkout.id) + "&select=*"
+      "mastria_orders?asaas_checkout_id=eq." + encodeURIComponent(payload.checkout.id) + "&select=*"
     );
     const order = Array.isArray(orders) ? orders[0] : null;
     if (!order) return json(res, 202, { received: true, pendingReconciliation: true });
