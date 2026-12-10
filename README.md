@@ -20,8 +20,17 @@ A câmera requer HTTPS e autorização explícita do usuário. O rastreamento co
 
 ## Exercícios
 
-A biblioteca contém 132 descrições educativas (32 anteriores e 100 novas). Ela não constitui prescrição de reabilitação ou substitui avaliação individual.
+O catálogo atual contém 162 registros educativos identificados no código (32 iniciais e 130 adicionais). O conteúdo está sendo migrado para a base central Supabase para alimentar a apostila digital e o Professor Virtual. O relatório anterior mencionava 171 registros; os 9 itens de diferença ainda precisam ser reconciliados. O catálogo não constitui prescrição de reabilitação ou substitui avaliação individual.
 
 ## Testes
 
 Execute `npm test` para verificar estrutura, sintaxe dos scripts, biblioteca e validações.
+
+
+## Venda, login e apostila Mastria
+
+A integração em desenvolvimento usa uma página de venda própria com Checkout Asaas e Supabase Auth/Database. A liberação do aluno depende do webhook autenticado do Asaas e do evento `CHECKOUT_PAID`. A apostila e o Professor Virtual consultam a mesma tabela editorial `mastria_knowledge`.
+
+Consulte `docs/INTEGRACAO_ASAAS_SUPABASE.md` antes de configurar serviços externos. As migrações SQL devem ser executadas na ordem indicada. Nenhuma chave secreta deve ser gravada no HTML ou no Git.
+
+**Importante:** a integração ainda não foi conectada a contas reais, não foi testada no Sandbox e não está pronta para produção. Não realizar deploy ou merge sem autorização expressa.
