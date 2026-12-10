@@ -80,31 +80,48 @@ module.exports = async function handler(req, res) {
           status: "pending"
         }])
       });
-      // O convite é enviado somente após pagamento confirmado.
-      const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\/$/, "");
+      // Primeiro tenta localizar uma conta existente; caso não exista, envia convite.
+      const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\\/$/, "");
       const serviceKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
-      const invite = await fetch(supabaseUrl + "/auth/v1/invite", {
-        method: "POST",
-        headers: {
-          apikey: serviceKey,
-          Authorization: "Bearer " + serviceKey,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ email: normalizeEmail(order.buyer_email), data: { full_name: order.buyer_name, product_code: order.product_code } })
+      const email = normalizeEmail(order.buyer_email);
+      const adminHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
+      const lookup = await fetch(supabaseUrl + "/auth/v1/admin/users?page=1&per_page=1000", {
+        headers: adminHeaders,
+        signal: AbortSignal.timeout(12000)
       });
-      if (!invite.ok && invite.status !== 422) {
-        console.error("Convite Supabase não enviado. HTTP:", invite.status);
-        return json(res, 503, { error: "Pagamento registrado; convite de acesso pendente de reprocessamento." });
+      if (!lookup.ok) {
+        console.error("Não foi possível consultar usuários do Supabase. HTTP:", lookup.status);
+        return json(res, 503, { error: "Pagamento registrado; provisionamento do acesso pendente." });
       }
-      if (invite.ok) {
-        const user = await invite.json().catch(() => ({}));
-        if (user.id) {
-          await supabaseRequest("mastria_entitlements?order_id=eq." + encodeURIComponent(order.id), {
-            method: "PATCH",
-            body: JSON.stringify({ user_id: user.id, status: "active", activated_at: new Date().toISOString() })
-          });
+      const userList = await lookup.json();
+      let student = (userList.users || []).find(user => normalizeEmail(user.email) === email);
+      if (!student) {
+        const invite = await fetch(supabaseUrl + "/auth/v1/invite", {
+          method: "POST",
+          headers: { ...adminHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            data: { full_name: order.buyer_name, product_code: order.product_code }
+          }),
+          signal: AbortSignal.timeout(12000)
+        });
+        if (!invite.ok) {
+          console.error("Convite Supabase não enviado. HTTP:", invite.status);
+          return json(res, 503, { error: "Pagamento registrado; convite de acesso pendente de reprocessamento." });
         }
+        student = await invite.json();
       }
+      if (!student?.id) {
+        return json(res, 503, { error: "Pagamento registrado; conta do aluno ainda não foi vinculada." });
+      }
+      await supabaseRequest("mastria_entitlements?order_id=eq." + encodeURIComponent(order.id), {
+        method: "PATCH",
+        body: JSON.stringify({
+          user_id: student.id,
+          status: "active",
+          activated_at: new Date().toISOString()
+        })
+      });
     }
 
     await supabaseRequest("mastria_webhook_events?event_id=eq." + encodeURIComponent(String(payload.id)), {
