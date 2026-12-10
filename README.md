@@ -20,7 +20,7 @@ A câmera requer HTTPS e autorização explícita do usuário. O rastreamento co
 
 ## Exercícios
 
-O catálogo atual contém 162 registros educativos identificados no código (32 iniciais e 130 adicionais). O conteúdo está sendo migrado para a base central Supabase para alimentar a apostila digital e o Professor Virtual. O relatório anterior mencionava 171 registros; os 9 itens de diferença ainda precisam ser reconciliados. O catálogo não constitui prescrição de reabilitação ou substitui avaliação individual.
+O catálogo atual contém 171 registros educativos identificados no código (32 iniciais e 139 adicionais, incluindo nove que estavam em grupos aninhados e foram reintegrados). O conteúdo está sendo migrado para a base central Supabase para alimentar a apostila digital e o Professor Virtual. O catálogo não constitui prescrição de reabilitação ou substitui avaliação individual.
 
 ## Testes
 
