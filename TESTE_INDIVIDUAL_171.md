@@ -26,7 +26,7 @@ Esta é uma verificação estática de código e dados. Não equivale a execuç�
 
 ## Falhas e ressalvas encontradas
 
-1. **Seis instruções sem orientação respiratória explícita:** Bird-dog (#8), Dead bug (#9), Bird-dog com pausa (#24), Marcha abdominal deitado (#39), Deslizamento de calcanhar (#41), Dead bug alternado (#42) e Marcha sentada para iliopsoas (#44).  
+1. **Seis instruções sem orientação respiratória explícita:** Bird-dog (#8), Dead bug (#9), Marcha abdominal deitado (#39), Deslizamento de calcanhar (#41), Dead bug alternado (#42) e Marcha sentada para iliopsoas (#44).  
 2. **Região dos ombros sem alvo SVG:** o código pede `m-shoulders`, mas esse ID não está presente no desenho anatômico. O destaque muscular dessas duas fichas não pode funcionar como programado.
 3. **Mapeamentos que precisam de correção individual:** Elevação lateral leve (#20), Deslizamento de braços na parede (#22), Deslizamento escapular na parede (#90), rotações isométricas interna/externa do ombro (#91–92), Flexão isométrica de quadril com toalha (#135), Remada escapular com toalha sentado (#150) e Alcance diagonal sentado (#120). As categorias/indicações atuais não representam com precisão o gesto ou o grupo muscular pretendido.
 4. **Sete animações recentes:** as classes CSS e keyframes existem para wall-y, leg-slide, supine-knee, hip-isometric, bridge-pause, heel-raise e chest-squeeze. Porém, a função de pose do avatar Three.js não tem ramificações específicas para essas sete chaves; elas caem no movimento genérico mínimo do tronco. Portanto, a animação específica foi encontrada no avatar SVG/CSS, mas **não** no avatar 3D.
