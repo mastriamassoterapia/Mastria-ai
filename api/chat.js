@@ -64,6 +64,33 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Não foi possível validar seu acesso agora." });
   }
 
+  // A IA consulta a mesma base editorial usada pela apostila digital.
+  let knowledgeContext = "";
+  try {
+    const knowledgeResponse = await fetch(
+      supabaseUrl.replace(/\\/$/, "") +
+      "/rest/v1/mastria_knowledge?published=eq.true&select=title,category,content&order=category.asc,title.asc",
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: "Bearer " + serviceKey
+        },
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+    if (!knowledgeResponse.ok) {
+      return res.status(503).json({ error: "A base de conhecimento Mastria está temporariamente indisponível." });
+    }
+    const entries = await knowledgeResponse.json();
+    knowledgeContext = (Array.isArray(entries) ? entries : []).slice(0, 60).map(item =>
+      "[" + String(item.category || "Conteúdo") + "] " + String(item.title || "") + ": " +
+      JSON.stringify(item.content || {}).slice(0, 1800)
+    ).join("\\n");
+  } catch (error) {
+    console.error("Falha ao consultar base Mastria:", error?.name || "Erro");
+    return res.status(503).json({ error: "Não foi possível consultar a base de conhecimento." });
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
@@ -100,7 +127,7 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-5.5",
-        instructions: INSTRUCTIONS,
+        instructions: INSTRUCTIONS + (knowledgeContext ? "\\n\\nBASE DE CONHECIMENTO MASTRIA (fonte comum à apostila):\\n" + knowledgeContext : "\\n\\nA base editorial ainda não possui conteúdos publicados. Não invente conteúdo como se viesse da apostila Mastria."),
         input: "Objetivo geral informado no perfil: " + (goal || "Não informado") + "\n\nPergunta: " + message,
         max_output_tokens: 700,
         store: false
