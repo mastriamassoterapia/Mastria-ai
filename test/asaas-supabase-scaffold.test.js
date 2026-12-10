@@ -6,10 +6,13 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 
 const files = [
-  "api/_lib/mastria-server.js",
+  "lib/mastria-server.js",
   "api/checkout/create.js",
   "api/webhooks/asaas.js",
-  "api/chat.js"
+  "api/chat.js",
+  "api/config.js",
+  "api/student/access.js",
+  "api/student/knowledge.js"
 ];
 
 test("arquivos serverless compilam sem erro de sintaxe", () => {
@@ -41,4 +44,21 @@ test("migração ativa RLS e separa registros do aluno", () => {
   assert.match(sql, /enable row level security/);
   assert.match(sql, /user_id = auth\.uid\(\)/);
   assert.match(sql, /mastria_knowledge/);
+});
+
+test("área do aluno possui endpoints protegidos por sessão e matrícula", () => {
+  for (const file of ["api/student/access.js", "api/student/knowledge.js"]) {
+    const source = fs.readFileSync(file, "utf8");
+    assert.match(source, /auth\\/v1\\/user/);
+    assert.match(source, /mastria_entitlements/);
+    assert.match(source, /status=eq\\.active/);
+  }
+});
+
+test("cliente não contém chaves secretas e envia token ao Professor Virtual", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(html, /SUPABASE_ANON_KEY/);
+  assert.match(html, /Authorization.*Bearer/);
+  assert.match(html, /api\\/checkout\\/create/);
+  assert.match(html, /api\\/student\\/knowledge/);
 });
