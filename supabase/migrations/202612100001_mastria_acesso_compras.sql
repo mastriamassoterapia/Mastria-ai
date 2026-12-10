@@ -28,7 +28,7 @@ create table if not exists public.mastria_entitlements (
     check (status in ('pending','active','suspended','revoked')),
   activated_at timestamptz,
   created_at timestamptz not null default now(),
-  unique(order_id),
+  unique(order_id)
 );
 
 create table if not exists public.mastria_webhook_events (
