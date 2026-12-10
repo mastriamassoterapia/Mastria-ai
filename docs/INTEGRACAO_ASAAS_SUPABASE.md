@@ -27,11 +27,11 @@
 
 ## Conteúdo importado
 
-A extração automatizada do catálogo atual do HTML identificou **162 registros de exercícios**, sem títulos duplicados após normalização. Um item estava aninhado incorretamente na lista e foi corrigido no carregamento do catálogo.
+A extração automatizada do catálogo atual do HTML identificou **171 registros de exercícios**, sem títulos duplicados após normalização. Um item estava aninhado incorretamente na lista e foi corrigido no carregamento do catálogo.
 
 Há uma diferença em relação ao relatório anterior de 171 exercícios. Antes de considerar a biblioteca completa, é necessário reconciliar os 9 registros restantes e confirmar se pertencem a uma versão anterior ou se ainda precisam ser recuperados.
 
-A migração de conteúdo é idempotente e publica os exercícios importados na base central. O mesmo conteúdo alimenta a apostila e serve como contexto do Professor Virtual.
+A migração de conteúdo é idempotente e importa os 171 exercícios para a base central. O mesmo conteúdo alimenta a apostila e serve como contexto do Professor Virtual.
 
 ## Variáveis de ambiente do servidor
 
