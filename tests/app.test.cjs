@@ -28,7 +28,7 @@ test("todos os scripts embutidos têm sintaxe válida", () => {
 test("a biblioteca expandida preserva os exercícios existentes e alertas de segurança e alertas de segurança", () => {
   assert.match(html, /const exercises=\[/);
   assert.match(html, /const extraExercises=\[/);
-  assert.match(html, /exercises\.push\(\.\.\.extraExercises\.map/);
+  assert.match(html, /exercises\.push\(\.\.\.extraExercises\.flat\(\)\.map/);
   assert.match(html, /Não treine com dor aguda|interrompa se houver dor/i);
   for (const name of ["Agachamento com apoio", "Marcha sentada para iliopsoas", "Abdominal curto", "Prancha lateral na parede", "Mobilidade cervical de rotação curta"]) {
     assert.ok(html.includes(name), "exercício ausente: " + name);
