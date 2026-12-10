@@ -109,6 +109,8 @@ button.ghost{background:#0b2035;color:#d9edff;border-color:#31516c}
 .mastria-motion-avatar.move-push #avArmL,.mastria-motion-avatar.move-push #avArmR{transform-origin:110px 120px;animation:avPush 2.2s ease-in-out infinite}
 .mastria-motion-avatar.move-row #avArmL,.mastria-motion-avatar.move-row #avArmR{transform-origin:110px 125px;animation:avRow 2.2s ease-in-out infinite}
 .mastria-motion-avatar.move-raise #avArmL,.mastria-motion-avatar.move-raise #avArmR{transform-origin:110px 115px;animation:avRaise 2.2s ease-in-out infinite}
+.mastria-motion-avatar.move-shoulder-rotation #avArmL,.mastria-motion-avatar.move-shoulder-rotation #avArmR{transform-origin:110px 120px;animation:avShoulderRotation 2.2s ease-in-out infinite}
+.mastria-motion-avatar.move-shoulder-isometric #avArmL,.mastria-motion-avatar.move-shoulder-isometric #avArmR{transform-origin:110px 120px;animation:avShoulderIsometric 2.6s ease-in-out infinite}
 .mastria-motion-avatar.move-curl #avArmL,.mastria-motion-avatar.move-curl #avArmR{transform-origin:110px 150px;animation:avCurl 1.9s ease-in-out infinite}
 .mastria-motion-avatar.move-triceps #avArmL,.mastria-motion-avatar.move-triceps #avArmR{transform-origin:110px 145px;animation:avTriceps 2s ease-in-out infinite}
 .mastria-motion-avatar.move-march #avLegL,.mastria-motion-avatar.move-march #avLegR{transform-origin:110px 245px;animation:avMarch 1.8s ease-in-out infinite}
@@ -149,6 +151,8 @@ button.ghost{background:#0b2035;color:#d9edff;border-color:#31516c}
 @keyframes avCalf{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes avPush{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(10deg)}}
 @keyframes avRow{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-12deg)}}
+@keyframes avShoulderRotation{0%,100%{transform:rotate(0)}50%{transform:rotate(18deg)}}
+@keyframes avShoulderIsometric{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
 @keyframes avRaise{0%,100%{transform:rotate(0)}50%{transform:rotate(-48deg)}}
 @keyframes avCurl{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-25deg)}}
 @keyframes avTriceps{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(20deg)}}
