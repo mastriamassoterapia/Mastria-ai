@@ -20,6 +20,24 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({
+      error: "Serviço de IA ainda não configurado no servidor."
+    });
+  }
+
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch (_) { body = {}; }
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 120) : "Não informado";
+  if (!message || message.length > 2000) {
+    return res.status(400).json({ error: "Envie uma pergunta de até 2.000 caracteres." });
+  }
+
   // A IA é conteúdo pago: exige sessão Supabase válida e matrícula ativa.
   const authorization = req.headers.authorization || "";
   const bearer = authorization.match(/^Bearer\s+(.+)$/i);
@@ -64,16 +82,7 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Não foi possível validar seu acesso agora." });
   }
 
-  let body = req.body;
-  if (typeof body === "string") {
-    try { body = JSON.parse(body); } catch (_) { body = {}; }
-  }
-  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-  const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 120) : "Não informado";
-  if (!message || message.length > 2000) {
-    return res.status(400).json({ error: "Envie uma pergunta de até 2.000 caracteres." });
-  }
+
 
   // A IA consulta a mesma base editorial usada pela apostila digital.
   // Seleciona os registros mais relacionados à pergunta, sem inventar material.
@@ -106,13 +115,6 @@ module.exports = async function handler(req, res) {
   } catch (error) {
     console.error("Falha ao consultar base Mastria:", error?.name || "Erro");
     return res.status(503).json({ error: "Não foi possível consultar a base de conhecimento." });
-  }
-
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({
-      error: "Serviço de IA ainda não configurado no servidor."
-    });
   }
 
   try {
