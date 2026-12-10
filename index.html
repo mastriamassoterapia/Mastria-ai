@@ -471,7 +471,7 @@ const extraExercises=[["Abdominal curto","Abdômen","Deite de costas, joelhos fl
 ["Rosca supinada com pausa no meio","Bíceps","Sente-se com os pés apoiados e segure uma carga leve em cada mão, palmas voltadas para a frente. Flexione os cotovelos até aproximadamente metade do percurso, pause 2 segundos e continue até uma altura confortável; desça devagar. Faça 6 a 8 repetições, sem balançar o tronco ou forçar o ombro. Respire continuamente, sem prender o ar durante o esforço."],
 ["Rosca alternada com descida lenta","Bíceps","Sente-se com os pés firmes no chão e segure cargas leves ao lado do corpo, palmas voltadas para a frente. Flexione um cotovelo sem mover o braço para a frente; ao descer, conte lentamente até 3. Alterne os lados e faça 6 a 8 repetições por braço, mantendo punho neutro e respiração contínua. Use carga que permita controlar toda a descida sem dor."]
 ];
-exercises.push(...extraExercises);
+exercises.push(...extraExercises.map(item=>Array.isArray(item[0])?item[0]:item));
 const key='mastria_ai_v01';
 const emptyData=()=>({workouts:[],checks:[],profile:{},plans:[]});
 function readAppData(){
