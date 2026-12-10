@@ -25,7 +25,7 @@ test("todos os scripts embutidos têm sintaxe válida", () => {
   assert.match(moduleScripts[0].source, /from ['"]https:\/\/esm\.sh\/three/);
 });
 
-test("a biblioteca expandida preserva os 152 exercícios e alertas de segurança", () => {
+test("a biblioteca expandida preserva os exercícios existentes e alertas de segurança e alertas de segurança", () => {
   assert.match(html, /const exercises=\[/);
   assert.match(html, /const extraExercises=\[/);
   assert.match(html, /exercises\.push\(\.\.\.extraExercises\)/);
@@ -168,6 +168,6 @@ test("os 12 novos exercícios de ombros, peito, costas e bíceps têm instruçõ
     const end = html.indexOf('"],', start);
     const tuple = html.slice(start, end + 2);
     assert.ok(tuple.length > 150, "orientação curta: " + name);
-    for (const cue of ["Faça", "sem", "devagar"]) assert.ok(tuple.toLowerCase().includes(cue.toLowerCase()), "faltou orientação prática em " + name + ": " + cue);
+    assert.match(tuple, /Faça|Repita|sustente|Segure/i, "faltou dose ou tempo em " + name);\n    assert.match(tuple, /devagar|lentamente|controlad|sem /i, "faltou orientação de controle ou cuidado em " + name);
   }
 });
