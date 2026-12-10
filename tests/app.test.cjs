@@ -47,7 +47,17 @@ test("os exercícios revisados têm instruções próprias, não textos genéric
     "Mobilidade torácica em rotação deitado"
   ];
   for (const name of reviewed) {
-    const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\test("o registro de treino valida séries, repetições e carga", () => {");
+    const start = html.indexOf('["' + name + '","');
+    assert.ok(start >= 0, "exercício ausente: " + name);
+    const end = html.indexOf('"]', start);
+    assert.ok(end > start, "descrição ausente: " + name);
+    const tuple = html.slice(start, end + 2);
+    assert.ok(tuple.length >= 100, "instrução específica ausente: " + name);
+    assert.doesNotMatch(tuple, /Escolha ritmo leve|Use resistência adequada e ancoragem segura|Faça movimentos suaves, sem apertar ao máximo/);
+  }
+});
+
+test("o registro de treino valida séries, repetições e carga", () => {");
     const match = html.match(new RegExp('\\\\["' + escaped + '","[^"]+","([^"]+)"\\\\]'));
     assert.ok(match && match[1].length >= 100, "instrução específica ausente: " + name);
     assert.doesNotMatch(match[1], /Escolha ritmo leve|Use resistência adequada e ancoragem segura|Faça movimentos suaves, sem apertar ao máximo/);
