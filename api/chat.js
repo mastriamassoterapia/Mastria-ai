@@ -39,7 +39,7 @@ module.exports = async function handler(req, res) {
   }
 
   // A IA é conteúdo pago: exige sessão Supabase válida e matrícula ativa.
-  const authorization = req.headers.authorization || "";
+  const authorization = req.headers?.authorization || "";
   const bearer = authorization.match(/^Bearer\s+(.+)$/i);
   if (!bearer) {
     return res.status(401).json({ error: "Entre na sua conta Mastria para acessar o Professor Virtual." });
