@@ -49,16 +49,16 @@ test("migração ativa RLS e separa registros do aluno", () => {
 test("área do aluno possui endpoints protegidos por sessão e matrícula", () => {
   for (const file of ["api/student/access.js", "api/student/knowledge.js"]) {
     const source = fs.readFileSync(file, "utf8");
-    assert.match(source, /auth\\/v1\\/user/);
-    assert.match(source, /mastria_entitlements/);
-    assert.match(source, /status=eq\\.active/);
+    assert.ok(source.includes("/auth/v1/user"));
+    assert.ok(source.includes("mastria_entitlements"));
+    assert.ok(source.includes("status=eq.active"));
   }
 });
 
 test("cliente não contém chaves secretas e envia token ao Professor Virtual", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  assert.match(html, /SUPABASE_ANON_KEY/);
+  assert.match(html, /supabaseAnonKey/);
   assert.match(html, /Authorization.*Bearer/);
-  assert.match(html, /api\\/checkout\\/create/);
-  assert.match(html, /api\\/student\\/knowledge/);
+  assert.ok(html.includes("/api/checkout/create"));
+  assert.ok(html.includes("/api/student/knowledge"));
 });
