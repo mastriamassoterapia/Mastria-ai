@@ -466,6 +466,9 @@ document.getElementById('exerciseCount').textContent=exercises.length;exerciseSe
 function muscleMeta(e){const m=exerciseMotionMeta(e);return {name:m.muscles,ids:m.ids,demo:m.move==='squat'||m.move==='march'||m.move==='walk'?'lower':m.move==='core'?'core':'upper',icon:'🏋️',step:m.label,text:m.cue}}
 function exerciseMotionMeta(e){
  const n=(e[0]||"").toLowerCase();
+ if(/rotação externa de quadril sentado sem faixa/.test(n))return {move:"hip",label:"Rotação externa de quadril sentado",muscles:"Rotadores externos do quadril e glúteos",cue:"Sente-se com os pés apoiados e pelve imóvel; abra um joelho lateralmente sem rodar o tronco e retorne com controle.",ids:["m-glutes"]};
+ if(/elevação frontal curta com polegares para cima/.test(n))return {move:"raise",label:"Elevação frontal curta do ombro",muscles:"Deltoide anterior e estabilizadores escapulares",cue:"Eleve os braços à frente com polegares para cima até a altura confortável, sem elevar os ombros; desça devagar.",ids:["m-shoulders","m-arms"]};
+
  if(/elevação de braços em y na parede/.test(n))return {move:"wall-y",label:"Elevação dos braços em Y na parede",muscles:"Trapézio inferior, serrátil anterior e deltoides",cue:"Deslize os braços para cima em diagonal formando um Y, sem elevar as costelas ou encolher os ombros; retorne devagar.",ids:["m-shoulders","m-back"]};
  if(/deslizamento alternado de pernas/.test(n))return {move:"leg-slide",label:"Deslizamento alternado de pernas",muscles:"Abdômen e flexores do quadril em controle",cue:"Deslize um calcanhar para longe mantendo a pelve estável; retorne e alterne sem arquear a lombar.",ids:["m-core","m-quads"]};
  if(/elevação baixa de joelho em decúbito dorsal/.test(n))return {move:"supine-knee",label:"Elevação baixa de joelho deitado",muscles:"Flexores do quadril e estabilizadores abdominais",cue:"Deitado, eleve um joelho poucos centímetros sem bascular a pelve; baixe lentamente e alterne.",ids:["m-quads","m-core"]};
