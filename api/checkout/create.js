@@ -1,6 +1,6 @@
 "use strict";
 
-const { requiredEnv, supabaseRequest, json, normalizeEmail } = require("../_lib/mastria-server");
+const { requiredEnv, supabaseRequest, json, normalizeEmail } = require("../../lib/mastria-server");
 
 const PRODUCTS = {
   mastria_ai_aluno: {
