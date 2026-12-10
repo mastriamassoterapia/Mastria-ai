@@ -14,6 +14,7 @@ test('todos os identificadores usados pelo JavaScript existem na interface', () 
 
 test('todos os botões declarados chamam funções existentes', () => {
   const functions = new Set([...html.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1]));
+  for (const match of html.matchAll(/window\.(mastria[A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function/g)) functions.add(match[1]);
   const handlers = [...html.matchAll(/onclick=["']([^"']+)["']/g)].map(m => m[1]);
   const called = new Set(handlers.flatMap(h => [...h.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1])));
   const builtins = new Set(['show', 'Number', 'String']);
