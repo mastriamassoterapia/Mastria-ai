@@ -168,6 +168,7 @@ test("os 12 novos exercícios de ombros, peito, costas e bíceps têm instruçõ
     const end = html.indexOf('"],', start);
     const tuple = html.slice(start, end + 2);
     assert.ok(tuple.length > 150, "orientação curta: " + name);
-    assert.match(tuple, /Faça|Repita|sustente|Segure/i, "faltou dose ou tempo em " + name);\n    assert.match(tuple, /devagar|lentamente|controlad|sem /i, "faltou orientação de controle ou cuidado em " + name);
+    assert.match(tuple, /Faça|Repita|sustente|Segure/i, "faltou dose ou tempo em " + name);
+    assert.match(tuple, /devagar|lentamente|controlad|sem /i, "faltou orientação de controle ou cuidado em " + name);
   }
 });
