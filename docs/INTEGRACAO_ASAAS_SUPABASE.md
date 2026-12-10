@@ -1,63 +1,91 @@
-# Integração Mastria AI — Asaas + Supabase
+# Integração Mastria AI — Checkout Asaas + Supabase
 
-Esta implementação está em desenvolvimento e não deve ser publicada até concluir a configuração e os testes em Sandbox.
+**Estado:** implementação em desenvolvimento, ainda sem configuração de serviços externos e sem publicação.
 
-## Fluxo implementado no servidor
+## Fluxo preparado
 
-1. `POST /api/checkout/create` recebe nome, e-mail e produto.
-2. O servidor registra o pedido pendente no Supabase.
-3. O servidor cria um Checkout no Asaas Sandbox (ou produção somente quando explicitamente configurado).
-4. O cliente é redirecionado para o link retornado pelo Asaas.
-5. `POST /api/webhooks/asaas` valida o header `asaas-access-token`.
-6. Somente `CHECKOUT_PAID` muda o pedido para pago e inicia o convite de acesso ao Supabase Auth.
-7. Eventos duplicados são identificados pelo ID do evento.
+1. A página própria Mastria coleta nome e e-mail, sem solicitar senha.
+2. `POST /api/checkout/create` registra pedido pendente no Supabase e cria Checkout no Asaas.
+3. O comprador é encaminhado ao endereço de pagamento retornado pelo Asaas.
+4. `POST /api/webhooks/asaas` valida o header `asaas-access-token` e processa eventos de Checkout.
+5. Somente `CHECKOUT_PAID` libera a matrícula. Eventos tardios de cancelamento/expiração não rebaixam pedido já pago.
+6. O servidor procura uma conta existente no Supabase Auth ou envia convite para o e-mail comprador.
+7. A apostila e o Professor Virtual consultam a tabela comum `mastria_knowledge`.
+8. Endpoints privados verificam token de sessão e matrícula ativa.
 
-## Variáveis de ambiente necessárias
+## Arquivos principais
 
-Configure somente no ambiente de servidor, nunca no HTML ou no Git:
+- `api/checkout/create.js`: criação do Checkout Asaas.
+- `api/webhooks/asaas.js`: validação e processamento de webhook.
+- `api/config.js`: expõe apenas URL e chave pública anon do Supabase.
+- `api/student/access.js`: verificação de matrícula.
+- `api/student/knowledge.js`: conteúdo autorizado da apostila.
+- `api/chat.js`: exige sessão e matrícula; busca conteúdos relacionados à pergunta na mesma base editorial.
+- `supabase/migrations/202612100001_mastria_acesso_compras.sql`: estrutura de tabelas e RLS.
+- `supabase/migrations/202612100002_seed_exercicios.sql`: importa o catálogo atual de exercícios para a base comum.
+- `test/asaas-supabase-scaffold.test.js`: verificações estáticas e de sintaxe.
 
-- `APP_BASE_URL`: URL base do app.
+## Conteúdo importado
+
+A extração automatizada do catálogo atual do HTML identificou **162 registros de exercícios**, sem títulos duplicados após normalização. Um item estava aninhado incorretamente na lista e foi corrigido no carregamento do catálogo.
+
+Há uma diferença em relação ao relatório anterior de 171 exercícios. Antes de considerar a biblioteca completa, é necessário reconciliar os 9 registros restantes e confirmar se pertencem a uma versão anterior ou se ainda precisam ser recuperados.
+
+A migração de conteúdo é idempotente e publica os exercícios importados na base central. O mesmo conteúdo alimenta a apostila e serve como contexto do Professor Virtual.
+
+## Variáveis de ambiente do servidor
+
+Configure somente no ambiente de hospedagem, nunca no HTML, no Git ou neste chat:
+
+- `APP_BASE_URL`: URL base do aplicativo.
 - `SUPABASE_URL`: URL do projeto Supabase.
+- `SUPABASE_ANON_KEY`: chave pública anon.
 - `SUPABASE_SERVICE_ROLE_KEY`: chave secreta service-role.
-- `ASAAS_API_KEY`: chave de API do Asaas Sandbox.
-- `ASAAS_WEBHOOK_TOKEN`: token aleatório com pelo menos 32 caracteres, igual ao configurado no webhook Asaas.
-- `ASAAS_ENVIRONMENT=sandbox`: mantém o checkout no Sandbox.
-- `MASTRIA_PRODUCT_PRICE`: preço do produto em reais, por exemplo `197.00`.
+- `ASAAS_API_KEY`: chave da API Asaas Sandbox.
+- `ASAAS_WEBHOOK_TOKEN`: token aleatório de webhook, com pelo menos 32 caracteres.
+- `ASAAS_ENVIRONMENT=sandbox`: mantém a integração em Sandbox.
+- `MASTRIA_PRODUCT_PRICE`: preço em reais com ponto decimal, por exemplo `197.00`.
+- `OPENAI_API_KEY`: chave de IA já utilizada pelo Professor Virtual.
 
-Não compartilhe essas chaves no chat, em issues ou em commits.
+## Configuração Supabase
 
-## Preparação do Supabase
+1. Criar o projeto Supabase.
+2. Executar primeiro a migração `202612100001_mastria_acesso_compras.sql`.
+3. Executar em seguida `202612100002_seed_exercicios.sql`.
+4. Configurar Auth > URL Configuration para o domínio de desenvolvimento.
+5. Configurar SMTP confiável e testar o fluxo de convite e recuperação de senha.
+6. Conceder papel administrativo apenas a contas administrativas verificadas, via Supabase Auth app_metadata.
 
-1. Crie um projeto Supabase.
-2. Execute o SQL de `supabase/migrations/202612100001_mastria_acesso_compras.sql` no SQL Editor.
-3. Configure Auth > URL Configuration com a URL de retorno do app.
-4. Habilite confirmação de e-mail e configure SMTP confiável antes de liberar convites.
-5. Configure as variáveis de ambiente no provedor de funções.
-6. O service-role key deve permanecer exclusivamente no servidor.
+A chave service-role deve permanecer exclusivamente no servidor.
 
-## Configuração do Webhook Asaas
+## Webhook Asaas
 
-Crie um webhook apontando para:
+URL prevista: `https://SEU-DOMINIO/api/webhooks/asaas`.
 
-`https://SEU-DOMINIO/api/webhooks/asaas`
+Configurar o token de autenticação igual ao valor de `ASAAS_WEBHOOK_TOKEN`. O endpoint espera o header `asaas-access-token`.
 
-Eventos: `CHECKOUT_CREATED`, `CHECKOUT_PAID`, `CHECKOUT_CANCELED`, `CHECKOUT_EXPIRED`.
+Eventos de Checkout usados: `CHECKOUT_CREATED`, `CHECKOUT_PAID`, `CHECKOUT_CANCELED`, `CHECKOUT_EXPIRED`.
 
-Use um authToken com no mínimo 32 caracteres e configure o mesmo valor em `ASAAS_WEBHOOK_TOKEN`. O Asaas envia esse valor no header `asaas-access-token`.
+## Limitações e validações ainda pendentes
 
-## Limitações ainda abertas — não considerar pronto para produção
+- Nenhum projeto Supabase ou credencial externa foi provisionado nesta etapa.
+- Não foi feita compra real nem teste integrado no Sandbox Asaas.
+- O convite e a recuperação de senha dependem da configuração de SMTP e URL de retorno do Supabase.
+- A área da apostila está preparada, mas só exibirá conteúdo depois que as migrações forem executadas no projeto Supabase.
+- A integração ainda precisa de rotina formal para estorno, chargeback, reembolso e reconciliação de pagamentos.
+- O formulário público de compra precisa de proteção contra abuso (rate limit e/ou CAPTCHA) antes de produção.
+- O papel de administrador precisa ser atribuído e testado no Supabase.
+- A validação automatizada deve ser executada no GitHub Actions ou em ambiente Node 22 antes de qualquer implantação.
+- A página continua em desenvolvimento e não foi validada visualmente em navegador real.
+- Não publicar no Vercel nem fazer merge sem autorização expressa.
 
-- O frontend ainda precisa de tela de venda, autenticação, recuperação de senha, área de aluno e bloqueio visual/funcional das seções privadas.
-- O endpoint de criação precisa de proteção contra abuso (rate limit/CAPTCHA) antes de ficar público.
-- O convite Supabase deve ser testado com SMTP configurado; compradores que já possuem conta precisam de fluxo de vinculação/reenvio de acesso.
-- A confirmação de acesso precisa de rotina de reconciliação e tratamento de estorno/reembolso antes da operação comercial.
-- O conteúdo da apostila ainda precisa ser migrado para `mastria_knowledge`; a tabela já está preparada, mas não foi populada.
-- O endpoint de IA ainda não exige JWT nem verifica entitlement. Não liberar conteúdo pago até implementar essa autorização.
-- O webhook recebe e persiste eventos de checkout, mas o processo de provisionamento de usuário/convite precisa de teste integrado no Sandbox e endurecimento para retries.
-- Não publicar no Vercel sem autorização expressa.
+## Política de senha
 
-## Regras de acesso
+A senha não é enviada ao Asaas nem armazenada pela Mastria. Depois da confirmação de pagamento, o Supabase envia convite seguro para o aluno definir sua senha.
 
-A senha não é capturada no formulário de compra nem armazenada pela Mastria. Após a confirmação do pagamento, o Supabase envia um convite para o comprador definir sua própria senha em ambiente seguro. Isso evita trafegar senha em webhook ou checkout de terceiros.
+## Segurança e isolamento
 
-A mesma base de conhecimento deve alimentar apostila e Professor Virtual; registros individuais do aluno permanecem separados e protegidos por RLS.
+- O aluno consulta somente suas próprias matrículas e registros.
+- O conteúdo editorial é compartilhado como material didático; dados pessoais e evolução são isolados por usuário.
+- A IA só atende sessões autenticadas com matrícula ativa.
+- Chaves secretas nunca devem ser inseridas no frontend.
