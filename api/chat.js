@@ -125,7 +125,7 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-5.5",
-        instructions: INSTRUCTIONS + (knowledgeContext ? "\\n\\nBASE DE CONHECIMENTO MASTRIA (fonte comum à apostila):\\n" + knowledgeContext : "\\n\\nA base editorial ainda não possui conteúdos publicados. Não invente conteúdo como se viesse da apostila Mastria."),
+        instructions: INSTRUCTIONS + (knowledgeContext ? "\\n\\nBASE DE CONHECIMENTO MASTRIA (fonte comum à apostila):\\n" + knowledgeContext : "\\n\\nNão encontrei conteúdo específico publicado na base Mastria que responda a esta pergunta. Informe essa limitação e não invente material como se viesse da apostila."),
         input: "Objetivo geral informado no perfil: " + (goal || "Não informado") + "\n\nPergunta: " + message,
         max_output_tokens: 700,
         store: false
