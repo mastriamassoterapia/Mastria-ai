@@ -91,11 +91,11 @@ module.exports = async function handler(req, res) {
       return res.status(503).json({ error: "A base de conhecimento Mastria está temporariamente indisponível." });
     }
     const entries = await knowledgeResponse.json();
-    const terms = message.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    const terms = message.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "")
       .split(/[^a-z0-9]+/).filter(term => term.length > 2);
     const ranked = (Array.isArray(entries) ? entries : []).map(item => {
       const haystack = (String(item.title || "") + " " + String(item.category || "") + " " +
-        JSON.stringify(item.content || {})).toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+        JSON.stringify(item.content || {})).toLocaleLowerCase("pt-BR").normalize("NFD").replace(/\p{M}/gu, "");
       const score = terms.reduce((sum, term) => sum + (haystack.includes(term) ? 1 : 0), 0);
       return { item, score };
     }).sort((a, b) => b.score - a.score).slice(0, 12);
