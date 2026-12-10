@@ -93,7 +93,7 @@ test("a câmera fica no topo do treino e o avatar aparece ao lado em telas móve
   assert.match(html, /mastriaFacing='user'/);
 });
 
-test("o avatar acompanha famílias de movimento e todos os 164 exercícios têm classificação", () => {
+test("o avatar acompanha famílias de movimento e todos os 171 exercícios têm classificação", () => {
   assert.match(html, /function exerciseMotionMeta\(e\)/);
   assert.match(html, /function setAvatarMovement\(meta\)/);
   assert.match(html, /setAvatarMovement\(motion\)/);
@@ -105,7 +105,7 @@ test("o avatar acompanha famílias de movimento e todos os 164 exercícios têm 
   assert.ok(first >= 0 && firstEnd > first && extraEnd > extraStart);
   const source = html.slice(first, firstEnd) + html.slice(extraStart, extraEnd);
   const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","[^"]*"\]/g)];
-  assert.equal(entries.length, 164);
+  assert.equal(entries.length, 171);
   const fnSource = html.match(/function exerciseMotionMeta\(e\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSource, "mapa de movimentos ausente");
   const classify = vm.runInNewContext("(" + fnSource + ")");
@@ -155,12 +155,12 @@ test("o arquivo da API usa método POST, valida a entrada e não armazena conver
 });
 
 
-test("os 12 novos exercícios de ombros, peito, costas e bíceps têm instruções específicas", () => {
+test("os 19 novos exercícios de ombros, peito, costas e bíceps têm instruções específicas", () => {
   const expected = [
     ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede"]],
     ["Peito", ["Supino com elástico sentado", "Aperto de almofada à frente do peito", "Flexão inclinada na parede com pausa"]],
     ["Costas", ["Remada alta baixa com elástico sentado", "Puxada diagonal com elástico leve", "Remada com apoio no encosto da cadeira"]],
-    ["Bíceps", ["Rosca direta com faixa elástica leve", "Rosca alternada sentada sem impulso", "Rosca isométrica contra a outra mão"]]
+    ["Bíceps", ["Rosca direta com faixa elástica leve", "Rosca alternada sentada sem impulso", "Rosca isométrica contra a outra mão", "Rosca concentrada sentada", "Rosca martelo cruzada", "Rosca inversa com halteres leves", "Rosca unilateral com elástico sentado", "Rosca com costas apoiadas na parede", "Rosca supinada com pausa no meio", "Rosca alternada com descida lenta"]]
   ];
   for (const [group, names] of expected) for (const name of names) {
     const start = html.indexOf('["' + name + '","' + group + '","');
