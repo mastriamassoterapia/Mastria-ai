@@ -35,6 +35,25 @@ test("a biblioteca expandida preserva os 142 exercícios e alertas de segurança
   }
 });
 
+test("os exercícios revisados têm instruções próprias, não textos genéricos", () => {
+  const reviewed = [
+    "Remada com elástico", "Flexão de cotovelo isométrica", "Extensão de cotovelo isométrica",
+    "Rosca martelo com carga leve", "Extensão de tríceps com faixa leve",
+    "Pronação e supinação do antebraço", "Flexão de punho sem carga", "Extensão de punho sem carga",
+    "Abertura dos dedos com elástico leve", "Aperto de toalha macia", "Mobilidade de dedos e polegar",
+    "Caminhada leve com intervalos", "Bicicleta estacionária leve", "Dança livre de baixo impacto",
+    "Respiração com expansão costal", "Alongamento posterior da coxa sentado",
+    "Alongamento suave de peitoral na parede", "Marcha sentada alternada",
+    "Mobilidade torácica em rotação deitado"
+  ];
+  for (const name of reviewed) {
+    const escaped = name.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\test("o registro de treino valida séries, repetições e carga", () => {");
+    const match = html.match(new RegExp('\\\\["' + escaped + '","[^"]+","([^"]+)"\\\\]'));
+    assert.ok(match && match[1].length >= 100, "instrução específica ausente: " + name);
+    assert.doesNotMatch(match[1], /Escolha ritmo leve|Use resistência adequada e ancoragem segura|Faça movimentos suaves, sem apertar ao máximo/);
+  }
+});
+
 test("o registro de treino valida séries, repetições e carga", () => {
   assert.match(html, /function saveWorkout\(\)/);
   assert.match(html, /sets<1\|\|sets>20/);
