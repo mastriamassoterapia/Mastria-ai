@@ -1,0 +1,119 @@
+"use strict";
+
+const { requiredEnv, supabaseRequest, json, normalizeEmail } = require("../_lib/mastria-server");
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return json(res, 405, { error: "Método não permitido." });
+  }
+
+  const expectedToken = process.env.ASAAS_WEBHOOK_TOKEN;
+  const receivedToken = req.headers["asaas-access-token"];
+  if (!expectedToken || typeof receivedToken !== "string" || receivedToken.length !== expectedToken.length ||
+      !require("node:crypto").timingSafeEqual(Buffer.from(receivedToken), Buffer.from(expectedToken))) {
+    return json(res, 401, { error: "Não autorizado." });
+  }
+
+  try {
+    let payload = req.body;
+    if (typeof payload === "string") payload = JSON.parse(payload);
+    if (!payload || typeof payload !== "object" || !payload.id || !payload.event || !payload.checkout?.id) {
+      return json(res, 400, { error: "Evento inválido." });
+    }
+
+    const allowed = new Set(["CHECKOUT_CREATED", "CHECKOUT_PAID", "CHECKOUT_CANCELED", "CHECKOUT_EXPIRED"]);
+    if (!allowed.has(payload.event)) return json(res, 200, { received: true, ignored: true });
+
+    const externalReference = payload.checkout.externalReference;
+    if (!externalReference) return json(res, 202, { received: true, pendingReconciliation: true });
+
+    // A inserção usa chave primária do evento para evitar processamento duplicado.
+    const inserted = await supabaseRequest("mastria_webhook_events", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify([{
+        event_id: String(payload.id),
+        event_type: String(payload.event),
+        checkout_id: String(payload.checkout.id),
+        payload
+      }])
+    }).catch(error => {
+      if (error.status === 409) return [];
+      throw error;
+    });
+    if (!Array.isArray(inserted) || inserted.length === 0) {
+      return json(res, 200, { received: true, duplicate: true });
+    }
+
+    const orders = await supabaseRequest(
+      "mastria_orders?external_reference=eq." + encodeURIComponent(externalReference) +
+      "&asaas_checkout_id=eq." + encodeURIComponent(payload.checkout.id) + "&select=*"
+    );
+    const order = Array.isArray(orders) ? orders[0] : null;
+    if (!order) return json(res, 202, { received: true, pendingReconciliation: true });
+
+    let status = order.status;
+    if (payload.event === "CHECKOUT_PAID") status = "paid";
+    if (payload.event === "CHECKOUT_CANCELED") status = "canceled";
+    if (payload.event === "CHECKOUT_EXPIRED") status = "expired";
+
+    await supabaseRequest("mastria_orders?id=eq." + encodeURIComponent(order.id), {
+      method: "PATCH",
+      body: JSON.stringify({
+        status,
+        paid_at: status === "paid" ? new Date().toISOString() : order.paid_at,
+        updated_at: new Date().toISOString()
+      })
+    });
+
+    if (status === "paid") {
+      await supabaseRequest("mastria_entitlements?on_conflict=order_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify([{
+          order_id: order.id,
+          email: normalizeEmail(order.buyer_email),
+          product_code: order.product_code,
+          status: "pending"
+        }])
+      });
+      // O convite é enviado somente após pagamento confirmado.
+      const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\/$/, "");
+      const serviceKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
+      const invite = await fetch(supabaseUrl + "/auth/v1/invite", {
+        method: "POST",
+        headers: {
+          apikey: serviceKey,
+          Authorization: "Bearer " + serviceKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email: normalizeEmail(order.buyer_email), data: { full_name: order.buyer_name, product_code: order.product_code } })
+      });
+      if (!invite.ok && invite.status !== 422) {
+        console.error("Convite Supabase não enviado. HTTP:", invite.status);
+        return json(res, 503, { error: "Pagamento registrado; convite de acesso pendente de reprocessamento." });
+      }
+      if (invite.ok) {
+        const user = await invite.json().catch(() => ({}));
+        if (user.id) {
+          await supabaseRequest("mastria_entitlements?order_id=eq." + encodeURIComponent(order.id), {
+            method: "PATCH",
+            body: JSON.stringify({ user_id: user.id, status: "active", activated_at: new Date().toISOString() })
+          });
+        }
+      }
+    }
+
+    await supabaseRequest("mastria_webhook_events?event_id=eq." + encodeURIComponent(String(payload.id)), {
+      method: "PATCH",
+      body: JSON.stringify({ processed_at: new Date().toISOString() })
+    });
+    return json(res, 200, { received: true });
+  } catch (error) {
+    console.error("Falha ao processar webhook Asaas:", error?.message || "erro");
+    return json(res, 503, { error: "Falha temporária no processamento do evento." });
+  }
+};
