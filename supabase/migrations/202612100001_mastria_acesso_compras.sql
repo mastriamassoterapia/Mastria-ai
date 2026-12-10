@@ -29,7 +29,6 @@ create table if not exists public.mastria_entitlements (
   activated_at timestamptz,
   created_at timestamptz not null default now(),
   unique(order_id),
-  unique(user_id, product_code)
 );
 
 create table if not exists public.mastria_webhook_events (
