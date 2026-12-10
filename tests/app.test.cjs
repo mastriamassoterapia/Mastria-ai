@@ -28,7 +28,7 @@ test("todos os scripts embutidos têm sintaxe válida", () => {
 test("a biblioteca expandida preserva os exercícios existentes e alertas de segurança e alertas de segurança", () => {
   assert.match(html, /const exercises=\[/);
   assert.match(html, /const extraExercises=\[/);
-  assert.match(html, /exercises\.push\(\.\.\.extraExercises\)/);
+  assert.match(html, /exercises\.push\(\.\.\.extraExercises\.map/);
   assert.match(html, /Não treine com dor aguda|interrompa se houver dor/i);
   for (const name of ["Agachamento com apoio", "Marcha sentada para iliopsoas", "Abdominal curto", "Prancha lateral na parede", "Mobilidade cervical de rotação curta"]) {
     assert.ok(html.includes(name), "exercício ausente: " + name);
@@ -109,7 +109,7 @@ test("o avatar acompanha famílias de movimento e todos os 171 exercícios têm 
   const fnSource = html.match(/function exerciseMotionMeta\(e\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSource, "mapa de movimentos ausente");
   const classify = vm.runInNewContext("(" + fnSource + ")");
-  const allowed = new Set(["squat","hinge","bridge","calf","push","row","raise","curl","triceps","march","walk","core","hip","mobility","neutral"]);
+  const allowed = new Set(["squat","hinge","bridge","calf","push","row","raise","curl","triceps","march","walk","core","hip","mobility","neutral","shoulder-rotation","shoulder-isometric","wall-y","leg-slide","hip-isometric","supine-knee","bridge-pause","heel-raise","chest-squeeze"]);
   for (const entry of entries) {
     const meta = classify([entry[1], entry[2], ""]);
     assert.ok(allowed.has(meta.move), "movimento inválido em " + entry[1]);
@@ -165,8 +165,9 @@ test("os 19 novos exercícios de ombros, peito, costas e bíceps têm instruçõ
   for (const [group, names] of expected) for (const name of names) {
     const start = html.indexOf('["' + name + '","' + group + '","');
     assert.ok(start >= 0, "exercício ausente ou grupo incorreto: " + name);
-    const end = html.indexOf('"],', start);
-    const tuple = html.slice(start, end + 2);
+    const commaEnd = html.indexOf('"],', start);
+    const end = commaEnd > start ? commaEnd + 2 : html.indexOf('"]', start) + 2;
+    const tuple = html.slice(start, end);
     assert.ok(tuple.length > 150, "orientação curta: " + name);
     assert.match(tuple, /Faça|Repita|sustente|Segure/i, "faltou dose ou tempo em " + name);
     assert.match(tuple, /devagar|lentamente|controlad|sem /i, "faltou orientação de controle ou cuidado em " + name);
