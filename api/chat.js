@@ -64,17 +64,26 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: "Não foi possível validar seu acesso agora." });
   }
 
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch (_) { body = {}; }
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 120) : "Não informado";
+  if (!message || message.length > 2000) {
+    return res.status(400).json({ error: "Envie uma pergunta de até 2.000 caracteres." });
+  }
+
   // A IA consulta a mesma base editorial usada pela apostila digital.
+  // Seleciona os registros mais relacionados à pergunta, sem inventar material.
   let knowledgeContext = "";
   try {
     const knowledgeResponse = await fetch(
       supabaseUrl.replace(/\/$/, "") +
       "/rest/v1/mastria_knowledge?published=eq.true&select=title,category,content&order=category.asc,title.asc",
       {
-        headers: {
-          apikey: serviceKey,
-          Authorization: "Bearer " + serviceKey
-        },
+        headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey },
         signal: AbortSignal.timeout(10000)
       }
     );
@@ -82,9 +91,17 @@ module.exports = async function handler(req, res) {
       return res.status(503).json({ error: "A base de conhecimento Mastria está temporariamente indisponível." });
     }
     const entries = await knowledgeResponse.json();
-    knowledgeContext = (Array.isArray(entries) ? entries : []).slice(0, 60).map(item =>
+    const terms = message.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      .split(/[^a-z0-9]+/).filter(term => term.length > 2);
+    const ranked = (Array.isArray(entries) ? entries : []).map(item => {
+      const haystack = (String(item.title || "") + " " + String(item.category || "") + " " +
+        JSON.stringify(item.content || {})).toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+      const score = terms.reduce((sum, term) => sum + (haystack.includes(term) ? 1 : 0), 0);
+      return { item, score };
+    }).sort((a, b) => b.score - a.score).slice(0, 12);
+    knowledgeContext = ranked.filter(row => row.score > 0).map(({ item }) =>
       "[" + String(item.category || "Conteúdo") + "] " + String(item.title || "") + ": " +
-      JSON.stringify(item.content || {}).slice(0, 1800)
+      JSON.stringify(item.content || {}).slice(0, 1200)
     ).join("\n");
   } catch (error) {
     console.error("Falha ao consultar base Mastria:", error?.name || "Erro");
@@ -95,25 +112,6 @@ module.exports = async function handler(req, res) {
   if (!apiKey) {
     return res.status(503).json({
       error: "Serviço de IA ainda não configurado no servidor."
-    });
-  }
-
-  let body = req.body;
-  if (typeof body === "string") {
-    try {
-      body = JSON.parse(body);
-    } catch (_) {
-      body = {};
-    }
-  }
-  if (!body || typeof body !== "object" || Array.isArray(body)) body = {};
-
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-  const goal = typeof body.goal === "string" ? body.goal.trim().slice(0, 120) : "Não informado";
-
-  if (!message || message.length > 2000) {
-    return res.status(400).json({
-      error: "Envie uma pergunta de até 2.000 caracteres."
     });
   }
 
