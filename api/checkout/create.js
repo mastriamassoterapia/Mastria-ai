@@ -87,7 +87,7 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(20000)
     });
     const checkout = await upstream.json().catch(() => ({}));
-    if (!upstream.ok || !checkout.id || !checkout.link) {
+    if (!upstream.ok || !checkout.id) {
       await supabaseRequest("mastria_orders?id=eq." + encodeURIComponent(order.id), {
         method: "PATCH",
         body: JSON.stringify({ status: "canceled", updated_at: new Date().toISOString() })
@@ -101,7 +101,9 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({ asaas_checkout_id: checkout.id, updated_at: new Date().toISOString() })
     });
 
-    return json(res, 200, { checkoutUrl: checkout.link, orderReference: externalReference });
+    const checkoutHost = sandbox ? "https://sandbox.asaas.com" : "https://asaas.com";
+    const checkoutUrl = checkoutHost + "/checkoutSession/show?id=" + encodeURIComponent(checkout.id);
+    return json(res, 200, { checkoutUrl, orderReference: externalReference });
   } catch (error) {
     console.error("Erro ao criar Checkout:", error?.message || "erro");
     return json(res, 503, { error: "Checkout temporariamente indisponível ou não configurado." });
