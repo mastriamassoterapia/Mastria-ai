@@ -117,6 +117,29 @@ button.ghost{background:#0b2035;color:#d9edff;border-color:#31516c}
 .mastria-motion-avatar.move-core #avTorso{transform-origin:110px 205px;animation:avCore 2.6s ease-in-out infinite}
 .mastria-motion-avatar.move-hip #avLegL,.mastria-motion-avatar.move-hip #avLegR{transform-origin:110px 245px;animation:avHip 2.2s ease-in-out infinite}
 .mastria-motion-avatar.move-mobility #avTorso{transform-origin:110px 190px;animation:avMobility 3s ease-in-out infinite}
+.mastria-motion-avatar.move-wall-y #avArmL{transform-origin:110px 120px;animation:avWallYLeft 2.8s ease-in-out infinite}
+.mastria-motion-avatar.move-wall-y #avArmR{transform-origin:110px 120px;animation:avWallYRight 2.8s ease-in-out infinite}
+.mastria-motion-avatar.move-leg-slide #avLegL{transform-origin:110px 245px;animation:avLegSlideL 2.8s ease-in-out infinite}
+.mastria-motion-avatar.move-leg-slide #avLegR{transform-origin:110px 245px;animation:avLegSlideR 2.8s ease-in-out infinite}
+.mastria-motion-avatar.move-supine-knee #avLegL{transform-origin:110px 245px;animation:avSupineKneeL 2.2s ease-in-out infinite}
+.mastria-motion-avatar.move-supine-knee #avLegR{transform-origin:110px 245px;animation:avSupineKneeR 2.2s ease-in-out infinite}
+.mastria-motion-avatar.move-hip-isometric #avPelvis{transform-origin:110px 220px;animation:avHipIsometric 3s ease-in-out infinite}
+.mastria-motion-avatar.move-bridge-pause #avPelvis{transform-origin:110px 255px;animation:avBridgePause 3s ease-in-out infinite}
+.mastria-motion-avatar.move-heel-raise #avLegL,.mastria-motion-avatar.move-heel-raise #avLegR{transform-origin:110px 400px;animation:avHeelRaise 2s ease-in-out infinite}
+.mastria-motion-avatar.move-chest-squeeze #avArmL{transform-origin:110px 125px;animation:avChestSqueezeL 2.4s ease-in-out infinite}
+.mastria-motion-avatar.move-chest-squeeze #avArmR{transform-origin:110px 125px;animation:avChestSqueezeR 2.4s ease-in-out infinite}
+@keyframes avWallYLeft{0%,100%{transform:rotate(0)}45%,60%{transform:rotate(-32deg)}}
+@keyframes avWallYRight{0%,100%{transform:rotate(0)}45%,60%{transform:rotate(32deg)}}
+@keyframes avLegSlideL{0%,100%{transform:translateX(0) rotate(0)}45%,60%{transform:translateX(-13px) rotate(-8deg)}}
+@keyframes avLegSlideR{0%,100%{transform:translateX(0) rotate(0)}45%,60%{transform:translateX(13px) rotate(8deg)}}
+@keyframes avSupineKneeL{0%,100%{transform:rotate(0)}45%,60%{transform:rotate(22deg)}}
+@keyframes avSupineKneeR{0%,100%{transform:rotate(22deg)}45%,60%{transform:rotate(0)}}
+@keyframes avHipIsometric{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes avBridgePause{0%,25%,100%{transform:translateY(0)}45%,70%{transform:translateY(-15px)}}
+@keyframes avHeelRaise{0%,100%{transform:scaleY(1)}45%,60%{transform:scaleY(.96)}}
+@keyframes avChestSqueezeL{0%,100%{transform:rotate(0)}45%,60%{transform:rotate(18deg)}}
+@keyframes avChestSqueezeR{0%,100%{transform:rotate(0)}45%,60%{transform:rotate(-18deg)}}
+
 .mastria-motion-avatar.move-neutral{animation:avBreath 3.5s ease-in-out infinite}
 @keyframes avSquatTorso{0%,100%{transform:translateY(0) rotate(0)}45%,60%{transform:translateY(20px) rotate(7deg)}}
 @keyframes avSquatHip{0%,100%{transform:translateY(0)}45%,60%{transform:translateY(22px)}}
@@ -443,6 +466,14 @@ document.getElementById('exerciseCount').textContent=exercises.length;exerciseSe
 function muscleMeta(e){const m=exerciseMotionMeta(e);return {name:m.muscles,ids:m.ids,demo:m.move==='squat'||m.move==='march'||m.move==='walk'?'lower':m.move==='core'?'core':'upper',icon:'🏋️',step:m.label,text:m.cue}}
 function exerciseMotionMeta(e){
  const n=(e[0]||"").toLowerCase();
+ if(/elevação de braços em y na parede/.test(n))return {move:"wall-y",label:"Elevação dos braços em Y na parede",muscles:"Trapézio inferior, serrátil anterior e deltoides",cue:"Deslize os braços para cima em diagonal formando um Y, sem elevar as costelas ou encolher os ombros; retorne devagar.",ids:["m-shoulders","m-back"]};
+ if(/deslizamento alternado de pernas/.test(n))return {move:"leg-slide",label:"Deslizamento alternado de pernas",muscles:"Abdômen e flexores do quadril em controle",cue:"Deslize um calcanhar para longe mantendo a pelve estável; retorne e alterne sem arquear a lombar.",ids:["m-core","m-quads"]};
+ if(/elevação baixa de joelho em decúbito dorsal/.test(n))return {move:"supine-knee",label:"Elevação baixa de joelho deitado",muscles:"Flexores do quadril e estabilizadores abdominais",cue:"Deitado, eleve um joelho poucos centímetros sem bascular a pelve; baixe lentamente e alterne.",ids:["m-quads","m-core"]};
+ if(/abdução isométrica de quadril sentado/.test(n))return {move:"hip-isometric",label:"Abdução isométrica de quadril sentado",muscles:"Glúteo médio e mínimo",cue:"Com joelhos afastados contra resistência leve, pressione para fora sem permitir movimento; sustente e relaxe sem prender a respiração.",ids:["m-glutes"]};
+ if(/ponte curta com pausa de 2 segundos/.test(n))return {move:"bridge-pause",label:"Ponte curta com pausa",muscles:"Glúteo máximo e extensores do quadril",cue:"Eleve a pelve poucos centímetros, mantenha dois segundos sem arquear a lombar e desça vértebra por vértebra.",ids:["m-glutes","m-core"]};
+ if(/elevação de calcanhares em pé com apoio/.test(n))return {move:"heel-raise",label:"Elevação de calcanhares com apoio",muscles:"Gastrocnêmio e sóleo",cue:"Com as mãos apoiadas, eleve os calcanhares verticalmente e desça devagar, mantendo tornozelos alinhados.",ids:["m-calves"]};
+ if(/aperto de almofada à frente do peito/.test(n))return {move:"chest-squeeze",label:"Aperto de almofada à frente do peito",muscles:"Peitoral maior e músculos estabilizadores do ombro",cue:"Segure a almofada à frente do peito e comprima suavemente por alguns segundos sem elevar os ombros; relaxe de forma gradual.",ids:["m-chest","m-arms"]};
+
  if(/toque alternado de calcanhar|deslizamento de calcanhar|marcha abdominal deitado|dead bug|abdominal|prancha|bird-dog|rotação lombar/.test(n))return {move:"core",label:"Estabilização do tronco",muscles:"Abdômen e estabilizadores",cue:"Mantenha o tronco estável e respire; faça o movimento pequeno e controlado.",ids:["m-core"]};
  if(/alongamento|postura da criança|gato-vaca|mobilidade cervical|inclinação cervical|retração cervical|extensão torácica|mobilidade torácica|rotação torácica|rotação de tronco|inclinação pélvica|respiração/.test(n))return {move:"mobility",label:"Mobilidade ou respiração",muscles:"Músculos posturais conforme o gesto",cue:"Execute uma amplitude pequena, confortável e lenta; não force o final do movimento.",ids:["m-core","m-back"]};
  if(/punho|antebraço|dedos|polegar|toalha|pronação|supinação|alcance diagonal sentado/.test(n))return {move:"mobility",label:"Movimento de punho e mão",muscles:"Músculos do antebraço e da mão",cue:"Faça movimentos suaves dos dedos, punho ou antebraço, sem apertar além do confortável.",ids:["m-arms"]};
