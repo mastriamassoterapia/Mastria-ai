@@ -68,7 +68,7 @@ module.exports = async function handler(req, res) {
   let knowledgeContext = "";
   try {
     const knowledgeResponse = await fetch(
-      supabaseUrl.replace(/\\/$/, "") +
+      supabaseUrl.replace(/\/$/, "") +
       "/rest/v1/mastria_knowledge?published=eq.true&select=title,category,content&order=category.asc,title.asc",
       {
         headers: {
@@ -85,7 +85,7 @@ module.exports = async function handler(req, res) {
     knowledgeContext = (Array.isArray(entries) ? entries : []).slice(0, 60).map(item =>
       "[" + String(item.category || "Conteúdo") + "] " + String(item.title || "") + ": " +
       JSON.stringify(item.content || {}).slice(0, 1800)
-    ).join("\\n");
+    ).join("\n");
   } catch (error) {
     console.error("Falha ao consultar base Mastria:", error?.name || "Erro");
     return res.status(503).json({ error: "Não foi possível consultar a base de conhecimento." });
