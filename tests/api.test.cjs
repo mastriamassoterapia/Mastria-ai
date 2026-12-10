@@ -50,10 +50,19 @@ test("rejeita mensagem vazia ou maior que 2.000 caracteres", async () => {
 
 test("envia a pergunta à API Responses sem armazenamento e devolve a resposta", async () => {
   const previousKey = process.env.OPENAI_API_KEY;
+  const previousUrl = process.env.SUPABASE_URL;
+  const previousAnon = process.env.SUPABASE_ANON_KEY;
+  const previousService = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const previousFetch = global.fetch;
   process.env.OPENAI_API_KEY = "chave-de-teste";
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "anon-test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "service-test";
   let request;
   global.fetch = async (url, options) => {
+    if (url.endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "student-1", email: "aluno@example.com" }) };
+    if (url.includes("mastria_entitlements")) return { ok: true, json: async () => [{ id: "entitlement-1" }] };
+    if (url.includes("mastria_knowledge")) return { ok: true, json: async () => [] };
     request = { url, options, body: JSON.parse(options.body) };
     return {
       ok: true,
@@ -65,7 +74,7 @@ test("envia a pergunta à API Responses sem armazenamento e devolve a resposta",
 
   try {
     const res = responseMock();
-    await handler({ method: "POST", body: { message: "Como começo?", goal: "Mobilidade" } }, res);
+    await handler({ method: "POST", headers: { authorization: "Bearer session-test" }, body: { message: "Como começo?", goal: "Mobilidade" } }, res);
     assert.equal(res.code, 200);
     assert.equal(res.payload.answer, "Olá! Vamos começar com segurança.");
     assert.equal(request.url, "https://api.openai.com/v1/responses");
@@ -75,25 +84,40 @@ test("envia a pergunta à API Responses sem armazenamento e devolve a resposta",
     assert.match(request.body.input, /Como começo\?/);
   } finally {
     global.fetch = previousFetch;
-    if (previousKey === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = previousKey;
+    if (previousUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = previousUrl;
+    if (previousAnon === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = previousAnon;
+    if (previousService === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previousService;
   }
 });
 
 test("não expõe detalhes do provedor quando a API retorna erro", async () => {
   const previousKey = process.env.OPENAI_API_KEY;
+  const previousUrl = process.env.SUPABASE_URL;
+  const previousAnon = process.env.SUPABASE_ANON_KEY;
+  const previousService = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const previousFetch = global.fetch;
   process.env.OPENAI_API_KEY = "chave-de-teste";
-  global.fetch = async () => ({ ok: false, status: 401, json: async () => ({ error: "invalid_api_key" }) });
+  process.env.SUPABASE_URL = "https://example.supabase.co";
+  process.env.SUPABASE_ANON_KEY = "anon-test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "service-test";
+  global.fetch = async (url) => {
+    if (url.endsWith("/auth/v1/user")) return { ok: true, json: async () => ({ id: "student-1" }) };
+    if (url.includes("mastria_entitlements")) return { ok: true, json: async () => [{ id: "entitlement-1" }] };
+    if (url.includes("mastria_knowledge")) return { ok: true, json: async () => [] };
+    return { ok: false, status: 401, json: async () => ({ error: "invalid_api_key" }) };
+  };
 
   try {
     const res = responseMock();
-    await handler({ method: "POST", body: { message: "Teste" } }, res);
+    await handler({ method: "POST", headers: { authorization: "Bearer session-test" }, body: { message: "Teste" } }, res);
     assert.equal(res.code, 502);
     assert.doesNotMatch(JSON.stringify(res.payload), /invalid_api_key|chave-de-teste/);
   } finally {
     global.fetch = previousFetch;
-    if (previousKey === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = previousKey;
+    if (previousUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = previousUrl;
+    if (previousAnon === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = previousAnon;
+    if (previousService === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previousService;
   }
 });
