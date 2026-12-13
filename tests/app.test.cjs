@@ -25,7 +25,7 @@ test("todos os scripts embutidos têm sintaxe válida", () => {
   assert.match(moduleScripts[0].source, /from ['"]https:\/\/esm\.sh\/three/);
 });
 
-test("a biblioteca expandida preserva os exercícios existentes e alertas de segurança e alertas de segurança", () => {
+test("a biblioteca preserva os exercícios e os alertas de segurança", () => {
   assert.match(html, /const exercises=\[/);
   assert.match(html, /const extraExercises=\[/);
   assert.match(html, /exercises\.push\(\.\.\.extraExercises\)/);
@@ -43,7 +43,7 @@ test("os exercícios revisados têm instruções próprias, não textos genéric
     "Abertura dos dedos com elástico leve", "Aperto de toalha macia", "Mobilidade de dedos e polegar",
     "Caminhada leve com intervalos", "Bicicleta estacionária leve", "Dança livre de baixo impacto",
     "Respiração com expansão costal", "Alongamento posterior da coxa sentado",
-    "Alongamento de grande dorsal sentado", "Marcha sentada alternada",
+    "Alongamento de grande dorsal sentado", "Adução isométrica de quadril sentado com almofada",
     "Extensão torácica em quatro apoios com mãos na nuca"
   ];
   for (const name of reviewed) {
@@ -165,7 +165,7 @@ test("os 19 novos exercícios de ombros, peito, costas e bíceps têm instruçõ
   const expected = [
     ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede"]],
     ["Peito", ["Supino com elástico sentado", "Aperto de almofada à frente do peito", "Flexão inclinada na parede com pausa"]],
-    ["Costas", ["Remada alta baixa com elástico sentado", "Puxada diagonal com elástico leve", "Remada com apoio no encosto da cadeira"]],
+    ["Costas", ["Elevação escapular com halteres leves", "Puxada diagonal com elástico leve", "Rotação interna de ombro com faixa elástica leve"]],
     ["Bíceps", ["Rosca direta com faixa elástica leve", "Rosca alternada sentada sem impulso", "Rosca isométrica contra a outra mão", "Rosca concentrada sentada", "Rosca martelo cruzada", "Rosca inversa com halteres leves", "Rosca unilateral com elástico sentado", "Rosca com costas apoiadas na parede", "Rosca supinada com pausa no meio", "Rosca alternada com descida lenta"]]
   ];
   for (const [group, names] of expected) for (const name of names) {
