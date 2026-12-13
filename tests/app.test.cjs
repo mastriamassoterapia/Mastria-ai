@@ -25,7 +25,7 @@ test("todos os scripts embutidos têm sintaxe válida", () => {
   assert.match(moduleScripts[0].source, /from ['"]https:\/\/esm\.sh\/three/);
 });
 
-test("a biblioteca expandida preserva os exercícios existentes e alertas de segurança e alertas de segurança", () => {
+test("a biblioteca preserva os exercícios e os alertas de segurança", () => {
   assert.match(html, /const exercises=\[/);
   assert.match(html, /const extraExercises=\[/);
   assert.match(html, /exercises\.push\(\.\.\.extraExercises\)/);
@@ -37,14 +37,14 @@ test("a biblioteca expandida preserva os exercícios existentes e alertas de seg
 
 test("os exercícios revisados têm instruções próprias, não textos genéricos", () => {
   const reviewed = [
-    "Remada com elástico", "Flexão de cotovelo isométrica", "Extensão de cotovelo isométrica",
+    "Remada com elástico", "Extensão isométrica de punho contra a outra mão", "Extensão de cotovelo isométrica",
     "Rosca martelo com carga leve", "Extensão de tríceps com faixa leve",
     "Pronação e supinação do antebraço", "Flexão de punho sem carga", "Extensão de punho sem carga",
     "Abertura dos dedos com elástico leve", "Aperto de toalha macia", "Mobilidade de dedos e polegar",
     "Caminhada leve com intervalos", "Bicicleta estacionária leve", "Dança livre de baixo impacto",
     "Respiração com expansão costal", "Alongamento posterior da coxa sentado",
-    "Alongamento suave de peitoral na parede", "Marcha sentada alternada",
-    "Mobilidade torácica em rotação deitado"
+    "Alongamento de grande dorsal sentado", "Adução isométrica de quadril sentado com almofada",
+    "Extensão torácica em quatro apoios com mãos na nuca"
   ];
   for (const name of reviewed) {
     const start = html.indexOf('["' + name + '","');
@@ -93,7 +93,7 @@ test("a câmera fica no topo do treino e o avatar aparece ao lado em telas móve
   assert.match(html, /mastriaFacing='user'/);
 });
 
-test("o avatar acompanha famílias de movimento e todos os 171 exercícios têm classificação", () => {
+test("o avatar acompanha famílias de movimento e todos os 170 exercícios têm classificação", () => {
   assert.match(html, /function exerciseMotionMeta\(e\)/);
   assert.match(html, /function setAvatarMovement\(meta\)/);
   assert.match(html, /setAvatarMovement\(motion\)/);
@@ -104,12 +104,20 @@ test("o avatar acompanha famílias de movimento e todos os 171 exercícios têm 
   const extraEnd = html.indexOf("];", extraStart);
   assert.ok(first >= 0 && firstEnd > first && extraEnd > extraStart);
   const source = html.slice(first, firstEnd) + html.slice(extraStart, extraEnd);
-  const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","[^"]*"\]/g)];
-  assert.equal(entries.length, 171);
+  const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","([^"]*)"\]/g)];
+  assert.equal(entries.length, 170);
+  assert.equal(new Set(entries.map(entry => entry[1])).size, 170, "há nomes duplicados no catálogo");
+  assert.equal(new Set(entries.map(entry => entry[3])).size, 170, "há orientações completas duplicadas");
+  for (const entry of entries) {
+    assert.match(entry[3], /respir|inspir|expire|solte o ar/i, "orientação respiratória ausente em " + entry[1]);
+    assert.match(entry[3], /\d/, "dose ou tempo numérico ausente em " + entry[1]);
+  }
   const fnSource = html.match(/function exerciseMotionMeta\(e\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSource, "mapa de movimentos ausente");
   const classify = vm.runInNewContext("(" + fnSource + ")");
   const allowed = new Set(["squat","hinge","bridge","calf","push","row","raise","curl","triceps","march","walk","core","hip","mobility","neutral"]);
+  const unclassified = entries.filter(entry => classify([entry[1], entry[2], ""]).move === "neutral").map(entry => entry[1]);
+  assert.deepEqual(unclassified, [], "exercícios sem família de movimento específica");
   for (const entry of entries) {
     const meta = classify([entry[1], entry[2], ""]);
     assert.ok(allowed.has(meta.move), "movimento inválido em " + entry[1]);
@@ -155,17 +163,21 @@ test("o arquivo da API usa método POST, valida a entrada e não armazena conver
 });
 
 
-test("os 19 novos exercícios de ombros, peito, costas e bíceps têm instruções específicas", () => {
+test("os exercícios específicos de ombros, peito, costas e bíceps têm instruções específicas", () => {
   const expected = [
-    ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede"]],
-    ["Peito", ["Supino com elástico sentado", "Aperto de almofada à frente do peito", "Flexão inclinada na parede com pausa"]],
-    ["Costas", ["Remada alta baixa com elástico sentado", "Puxada diagonal com elástico leve", "Remada com apoio no encosto da cadeira"]],
+    ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede", "Flexão de ombro com bastão em decúbito dorsal"]],
+    ["Peito", ["Supino com elástico sentado"]],
+    ["Peito e braços", ["Flexão de braços no solo com joelhos apoiados"]],
+    ["Peito e ombros", ["Adução horizontal de ombro com faixa elástica"]],
+    ["Costas", ["Puxada diagonal com elástico leve"]],
+    ["Ombros e costas", ["Elevação escapular com halteres leves"]],
+    ["Ombros", ["Rotação interna de ombro com faixa elástica leve"]],
     ["Bíceps", ["Rosca direta com faixa elástica leve", "Rosca alternada sentada sem impulso", "Rosca isométrica contra a outra mão", "Rosca concentrada sentada", "Rosca martelo cruzada", "Rosca inversa com halteres leves", "Rosca unilateral com elástico sentado", "Rosca com costas apoiadas na parede", "Rosca supinada com pausa no meio", "Rosca alternada com descida lenta"]]
   ];
   for (const [group, names] of expected) for (const name of names) {
     const start = html.indexOf('["' + name + '","' + group + '","');
     assert.ok(start >= 0, "exercício ausente ou grupo incorreto: " + name);
-    const end = html.indexOf('"],', start);
+    const end = html.indexOf('"]', start);
     const tuple = html.slice(start, end + 2);
     assert.ok(tuple.length > 150, "orientação curta: " + name);
     assert.match(tuple, /Faça|Repita|sustente|Segure/i, "faltou dose ou tempo em " + name);
