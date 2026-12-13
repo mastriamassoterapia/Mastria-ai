@@ -163,8 +163,9 @@ test("o arquivo da API usa método POST, valida a entrada e não armazena conver
 
 test("os exercícios específicos de ombros, peito, costas e bíceps têm instruções específicas", () => {
   const expected = [
-    ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede"]],
-    ["Peito", ["Supino com elástico sentado", "Aperto de almofada à frente do peito", "Flexão inclinada na parede com pausa"]],
+    ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede", "Flexão de ombro com bastão em decúbito dorsal"]],
+    ["Peito", ["Supino com elástico sentado"]],
+    ["Peito e braços", ["Flexão de braços no solo com joelhos apoiados"]],
     ["Peito e ombros", ["Adução horizontal de ombro com faixa elástica"]],
     ["Costas", ["Puxada diagonal com elástico leve"]],
     ["Ombros e costas", ["Elevação escapular com halteres leves"]],
