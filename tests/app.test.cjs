@@ -37,7 +37,7 @@ test("a biblioteca preserva os exercícios e os alertas de segurança", () => {
 
 test("os exercícios revisados têm instruções próprias, não textos genéricos", () => {
   const reviewed = [
-    "Remada com elástico", "Flexão de cotovelo isométrica", "Extensão de cotovelo isométrica",
+    "Remada com elástico", "Extensão isométrica de punho contra a outra mão", "Extensão de cotovelo isométrica",
     "Rosca martelo com carga leve", "Extensão de tríceps com faixa leve",
     "Pronação e supinação do antebraço", "Flexão de punho sem carga", "Extensão de punho sem carga",
     "Abertura dos dedos com elástico leve", "Aperto de toalha macia", "Mobilidade de dedos e polegar",
