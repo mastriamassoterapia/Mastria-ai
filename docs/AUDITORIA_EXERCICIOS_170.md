@@ -18,6 +18,8 @@ Esta revisão é editorial e estática. Não equivale a avaliação clínica ind
 - Instruções completas distintas: **170/170**.
 - Fichas sem orientação respiratória explícita: **0**.
 - Fichas sem dose, repetição, ciclo ou duração numérica: **0**.
+- Exercícios sem família de movimento específica (fallback neutro do avatar): **0**.
+- Testes automatizados: **24/24 aprovados** na execução GitHub Actions `49141486733`.
 - Grupos de duplicidade semântica corrigidos: **20**.
 - Uma entrada redundante removida para fechar o catálogo em 170.
 - As demais duplicatas identificadas foram substituídas por exercícios com movimento, posição ou objetivo diferentes.
@@ -92,4 +94,4 @@ Este catálogo de 170 está no repositório **Mastria-ai**. Ele não deve ser co
 
 ## Segurança de publicação
 
-Nenhum merge, publicação no GitHub Pages ou deploy Vercel foi iniciado. Esta branch permanece isolada para revisão.
+Nenhum merge, publicação no GitHub Pages ou deploy Vercel foi iniciado. A PR #5 permanece em rascunho e esta branch continua isolada para revisão.
