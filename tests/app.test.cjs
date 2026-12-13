@@ -116,6 +116,8 @@ test("o avatar acompanha famílias de movimento e todos os 170 exercícios têm 
   assert.ok(fnSource, "mapa de movimentos ausente");
   const classify = vm.runInNewContext("(" + fnSource + ")");
   const allowed = new Set(["squat","hinge","bridge","calf","push","row","raise","curl","triceps","march","walk","core","hip","mobility","neutral"]);
+  const unclassified = entries.filter(entry => classify([entry[1], entry[2], ""]).move === "neutral").map(entry => entry[1]);
+  assert.deepEqual(unclassified, [], "exercícios sem família de movimento específica");
   for (const entry of entries) {
     const meta = classify([entry[1], entry[2], ""]);
     assert.ok(allowed.has(meta.move), "movimento inválido em " + entry[1]);
