@@ -161,10 +161,11 @@ test("o arquivo da API usa método POST, valida a entrada e não armazena conver
 });
 
 
-test("os 19 novos exercícios de ombros, peito, costas e bíceps têm instruções específicas", () => {
+test("os exercícios específicos de ombros, peito, costas e bíceps têm instruções específicas", () => {
   const expected = [
     ["Ombros", ["Elevação frontal curta com polegares para cima", "Rotação externa de ombro com cotovelo apoiado", "Deslizamento de braços em diagonal na parede"]],
-    ["Peito", ["Supino com elástico sentado", "Aperto de almofada à frente do peito", "Flexão inclinada na parede com pausa", "Adução horizontal de ombro com faixa elástica"]],
+    ["Peito", ["Supino com elástico sentado", "Aperto de almofada à frente do peito", "Flexão inclinada na parede com pausa"]],
+    ["Peito e ombros", ["Adução horizontal de ombro com faixa elástica"]],
     ["Costas", ["Puxada diagonal com elástico leve"]],
     ["Ombros e costas", ["Elevação escapular com halteres leves"]],
     ["Ombros", ["Rotação interna de ombro com faixa elástica leve"]],
