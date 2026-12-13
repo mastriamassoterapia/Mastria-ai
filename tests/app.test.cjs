@@ -93,7 +93,7 @@ test("a câmera fica no topo do treino e o avatar aparece ao lado em telas móve
   assert.match(html, /mastriaFacing='user'/);
 });
 
-test("o avatar acompanha famílias de movimento e todos os 171 exercícios têm classificação", () => {
+test("o avatar acompanha famílias de movimento e todos os 170 exercícios têm classificação", () => {
   assert.match(html, /function exerciseMotionMeta\(e\)/);
   assert.match(html, /function setAvatarMovement\(meta\)/);
   assert.match(html, /setAvatarMovement\(motion\)/);
@@ -105,7 +105,13 @@ test("o avatar acompanha famílias de movimento e todos os 171 exercícios têm 
   assert.ok(first >= 0 && firstEnd > first && extraEnd > extraStart);
   const source = html.slice(first, firstEnd) + html.slice(extraStart, extraEnd);
   const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","[^"]*"\]/g)];
-  assert.equal(entries.length, 171);
+  assert.equal(entries.length, 170);
+  assert.equal(new Set(entries.map(entry => entry[1])).size, 170, "há nomes duplicados no catálogo");
+  assert.equal(new Set(entries.map(entry => entry[2])).size, 170, "há orientações completas duplicadas");
+  for (const entry of entries) {
+    assert.match(entry[2], /respir|inspir|expire|solte o ar/i, "orientação respiratória ausente em " + entry[1]);
+    assert.match(entry[2], /\d/, "dose ou tempo numérico ausente em " + entry[1]);
+  }
   const fnSource = html.match(/function exerciseMotionMeta\(e\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSource, "mapa de movimentos ausente");
   const classify = vm.runInNewContext("(" + fnSource + ")");
