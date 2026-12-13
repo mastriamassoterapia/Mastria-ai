@@ -43,8 +43,8 @@ test("os exercícios revisados têm instruções próprias, não textos genéric
     "Abertura dos dedos com elástico leve", "Aperto de toalha macia", "Mobilidade de dedos e polegar",
     "Caminhada leve com intervalos", "Bicicleta estacionária leve", "Dança livre de baixo impacto",
     "Respiração com expansão costal", "Alongamento posterior da coxa sentado",
-    "Alongamento suave de peitoral na parede", "Marcha sentada alternada",
-    "Mobilidade torácica em rotação deitado"
+    "Alongamento de grande dorsal sentado", "Marcha sentada alternada",
+    "Extensão torácica em quatro apoios com mãos na nuca"
   ];
   for (const name of reviewed) {
     const start = html.indexOf('["' + name + '","');
@@ -104,13 +104,13 @@ test("o avatar acompanha famílias de movimento e todos os 170 exercícios têm 
   const extraEnd = html.indexOf("];", extraStart);
   assert.ok(first >= 0 && firstEnd > first && extraEnd > extraStart);
   const source = html.slice(first, firstEnd) + html.slice(extraStart, extraEnd);
-  const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","[^"]*"\]/g)];
+  const entries = [...source.matchAll(/\["([^"]+)","([^"]+)","([^"]*)"\]/g)];
   assert.equal(entries.length, 170);
   assert.equal(new Set(entries.map(entry => entry[1])).size, 170, "há nomes duplicados no catálogo");
-  assert.equal(new Set(entries.map(entry => entry[2])).size, 170, "há orientações completas duplicadas");
+  assert.equal(new Set(entries.map(entry => entry[3])).size, 170, "há orientações completas duplicadas");
   for (const entry of entries) {
-    assert.match(entry[2], /respir|inspir|expire|solte o ar/i, "orientação respiratória ausente em " + entry[1]);
-    assert.match(entry[2], /\d/, "dose ou tempo numérico ausente em " + entry[1]);
+    assert.match(entry[3], /respir|inspir|expire|solte o ar/i, "orientação respiratória ausente em " + entry[1]);
+    assert.match(entry[3], /\d/, "dose ou tempo numérico ausente em " + entry[1]);
   }
   const fnSource = html.match(/function exerciseMotionMeta\(e\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(fnSource, "mapa de movimentos ausente");
@@ -171,7 +171,7 @@ test("os 19 novos exercícios de ombros, peito, costas e bíceps têm instruçõ
   for (const [group, names] of expected) for (const name of names) {
     const start = html.indexOf('["' + name + '","' + group + '","');
     assert.ok(start >= 0, "exercício ausente ou grupo incorreto: " + name);
-    const end = html.indexOf('"],', start);
+    const end = html.indexOf('"]', start);
     const tuple = html.slice(start, end + 2);
     assert.ok(tuple.length > 150, "orientação curta: " + name);
     assert.match(tuple, /Faça|Repita|sustente|Segure/i, "faltou dose ou tempo em " + name);
